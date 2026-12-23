@@ -1,0 +1,76 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>برکه | جست‌وجوی کار</title>
+<link rel="stylesheet" href="/static/pastel.css">
+<body><header><a class="brand" href="/"><i></i>برکه</a>
+<nav><a class="{{'active' if not saved_view}}" href="/">جست‌وجو</a>
+<a class="{{'active' if saved_view}}" href="/?saved">ذخیره‌ها <span id="count">{{links|length}}</span></a></nav>
+<button class="profile" onclick="document.querySelector('dialog').showModal()"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21q0-8 8-8t8 8"/></svg>مهارت‌های من</button></header>
+<dialog><button class="close" aria-label="بستن" onclick="this.parentNode.close()">×</button><h2>مهارت‌های من</h2><form method="post" action="/profile">
+<input type="hidden" name="token" value="{{token}}">
+<label>مهارت‌ها را با ویرگول جدا کن. تا ۲۰ مورد در رتبه‌بندی استفاده می‌شود.
+<input type="text" name="skills" maxlength="300" value="{{profile}}" placeholder="Python، Django، Git"></label>
+<button>ذخیره روی این دستگاه</button>
+<small>برای پاک کردن، کادر را خالی کن و ذخیره کن.</small></form></dialog>
+<main>
+{% if saved_view %}<h1>فرصت‌های ذخیره‌شده</h1>
+<p id="empty" {% if rows %}hidden{% endif %}>هنوز آگهی ذخیره نکردی. <a href="/">جست‌وجوی فرصت‌ها</a></p>
+{% else %}
+<div class="hero"><div><h1>دنبال چه کاری می‌گردی؟</h1>
+<p>عنوان شغل رو بنویس تا آگهی‌های امروز رو پیدا کنم.</p></div></div>
+<form class="search" method="post" enctype="multipart/form-data">
+<section class="bar"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input type="text" name="query" aria-label="درخواست" maxlength="160" required value="{{query}}" placeholder="مثلاً حسابدار، پرستار یا مدیر پروژه">
+<select name="mode" aria-label="نوع همکاری">
+{% for key,label in [('auto','تشخیص خودکار'),('project','پروژه'),('hire','استخدام')] %}
+<option value="{{key}}" {% if key==mode %}selected{% endif %}>{{label}}</option>{% endfor %}
+</select><button>جست‌وجو</button></section>
+{% set f=request.form %}
+<div class="tools"><select name="period" aria-label="تاریخ آگهی"><option value="today">فقط امروز</option><option value="all" {% if f.get('period')=='all' %}selected{% endif %}>همهٔ تاریخ‌ها</option></select><details>
+<summary>فیلترها{% if f.get("city") or f.get("minimum") or f.get("remote") or f.get("strict") %} • فعال{% endif %}</summary><div class="panel">
+<label>شهر اعلام‌شده <input name="city" value="{{f.get('city','')}}" maxlength="45"></label>
+<label>حداقل سقف حقوق یا بودجه (تومان) <input name="minimum" type="number" min="0" value="{{f.get('minimum','')}}"></label>
+<br><label><input type="checkbox" name="remote" {% if f.get('remote') %}checked{% endif %}>فقط دورکاری صریح</label>
+<label><input type="checkbox" name="strict" {% if f.get('strict') %}checked{% endif %}>وجود حداقل یک کلمهٔ درخواست در کارت</label>
+<p>اعمال فیلتر، موارد فاقد آن داده را حذف می‌کند. شهر پروژه می‌تواند محل کارفرما باشد.</p></div></details>
+<label><input type="checkbox" name="ai" {% if not f or f.get('ai') %}checked{% endif %}>رتبه‌بندی هوشمند</label>
+<details><summary>ورود فایل</summary><div class="panel">فایل HTML جابینجا یا کارلنسر
+<input type="file" name="saved" accept=".html,.htm"><small>حداکثر ۵ مگابایت • جایگزین دریافت آنلاین</small></div></details></div>
+</form>
+{% if not f %}<h2>جست‌وجوی سریع</h2><div class="quick">
+{% for label,desc,path in [('پروژه ترجمه','کارلنسر و پارس‌کدرز','M8 6 2 12l6 6m8-12 6 6-6 6M14 3l-4 18'),('استخدام حسابدار','جویاکار','M3 6h18v15H3zM8 6V3h8v3M3 11q9 5 18 0M12 12v3'),('استخدام پرستار','جویاکار','M12 22V12Q2 12 2 3q10 0 10 9m0 5Q12 6 22 6q0 11-10 11') ] %}
+<button type="button" data-query="{{label}}"><svg viewBox="0 0 24 24"><path d="{{path}}"/></svg>
+<span>{{label}}<small>{{desc}}</small></span><b>↖</b></button>{% endfor %}</div>{% endif %}
+{% if status %}<small>بررسی در {{checked}} به وقت تهران • تعداد هر سایت قبل از فیلتر است. امروز بر اساس زمان درج‌شده در کارت محاسبه می‌شود.</small>{% endif %}
+{% for name,link,count in status %}<a href="{{link}}" target="_blank" rel="noreferrer">{{name}} ({{count}})</a>　{% endfor %}
+{% if hire %}<p>جست‌وجو در مرورگر • <a href="{{url}}" target="_blank" rel="noreferrer">جابینجا</a> و
+<a href="{{vision}}" target="_blank" rel="noreferrer">جاب‌ویژن</a>. برای تحلیل جابینجا، صفحه را با Ctrl+S ذخیره و وارد کن.</p>{% endif %}
+{% if message %}<aside>{{message}}</aside>{% endif %}
+{% endif %}
+{% if rows %}<p>{{rows|length}} آگهی • {{info or 'تطابق واژه‌ها'}} • وضعیت و تاریخ را در منبع بررسی کن.</p>{% endif %}
+{% for item,hits,personal in rows %}
+<article><section><a target="_blank" rel="noopener noreferrer" href="{{item.url}}">{{item.title}}</a>
+<button class="star" aria-pressed="{{'true' if item.url in links else 'false'}}">{{'★ حذف از ذخیره‌ها' if item.url in links else '☆ ذخیره'}}</button></section>
+<small>{{item.source}} {% if not saved_view %} • {{item.published or "زمان نامشخص"}}{% endif %} {% if item.city %} • {{item.city}}{% endif %}{% if item.remote %} • دورکاری{% endif %}
+{% if item.pay %} • {{item.pay}}{% endif %}{% if item.duration %} • زمان پیشنهادی {{item.duration}}{% endif %}</small>
+{% if item.score is not none %}<small>شباهت متنی {{'%.2f'|format(item.score)}}</small>{% endif %}
+{% if hits %}<small>واژه‌های مشترک • {{hits|join('، ')}}</small>{% endif %}
+{% if personal %}<strong>از پروفایل تو • {{personal|join('، ')}}</strong>{% endif %}
+{% if item.description %}<details><summary>خلاصهٔ منبع</summary>{{item.description}}</details>{% endif %}
+{% if item.source and item.source not in ['جابینجا','جویاکار'] %}<a target="_blank" rel="noreferrer" href="/details/{{sign(item.url)}}">خواندن شرح و بررسی مهارت‌ها</a>{% endif %}
+</article>{% endfor %}
+<meta name="token" content="{{token}}">
+</main><script src="/static/bookmarks.js"></script>
+<script>
+const form=document.querySelector('.search');
+document.querySelectorAll(".tools details").forEach(d=>d.addEventListener("toggle",()=>{if(d.open) document.querySelectorAll(".tools details").forEach(other=>{if(other!==d)other.open=false})}));
+document.querySelectorAll('[data-query]').forEach(btn=>btn.onclick=()=>{
+ form.elements.query.value=btn.dataset.query;
+ form.requestSubmit();
+});
+form?.addEventListener('submit',()=>{
+ const btn=form.querySelector('button');
+ btn.disabled=true;btn.textContent='در حال جست‌وجو…';
+});
+window.addEventListener('pageshow',()=>{if(form){const btn=form.querySelector('button');btn.disabled=false;btn.textContent='جست‌وجو'}});
+</script></body></html>

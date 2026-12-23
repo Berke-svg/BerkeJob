@@ -1,0 +1,9 @@
+<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شرح آگهی | برکه</title>
+<link rel="stylesheet" href="/static/pastel.css"><main class="detail"><a class="brand" href="/"><i></i>برکه</a><h2>شرح آگهی در {{item.source}}</h2>
+<a href="{{item.url}}" rel="noreferrer">مشاهدهٔ اصل آگهی</a>
+<p>{{item.pay}} {% if item.duration %} • مدت انجام {{item.duration}}{% endif %}</p>
+{% if hits %}<strong>مهارت‌های پروفایل در متن • {{hits|join('، ')}}</strong>{% endif %}
+<p dir="auto">{{item.description or 'متن کامل در دسترس نبود. اصل آگهی را ببین.'}}</p>
+</main></html>
